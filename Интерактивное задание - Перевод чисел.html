@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивное задание: Перевод чисел между системами счисления</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 40px;
+        }
+
+        .task-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .task-btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            color: #495057;
+            border: 2px solid #e9ecef;
+        }
+
+        .task-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .task-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        .task-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        .task-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .converter-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .converter-title {
+            font-size: 1.5em;
+            color: #495057;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .converter-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            align-items: end;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #495057;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .convert-btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 5px solid #28a745;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .result h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .result-step {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .quiz-section {
+            background: #fff3cd;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .quiz-title {
+            font-size: 1.5em;
+            color: #856404;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .quiz-item {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #ffc107;
+        }
+
+        .quiz-question {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .quiz-option:hover {
+            border-color: #ffc107;
+            background: #fff3cd;
+        }
+
+        .quiz-option.selected {
+            border-color: #667eea;
+            background: #e3f2fd;
+        }
+
+        .quiz-option.correct {
+            border-color: #28a745;
+            background: #d4edda;
+        }
+
+        .quiz-option.incorrect {
+            border-color: #dc3545;
+            background: #f8d7da;
+        }
+
+        .check-btn {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .check-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .difficulty-section {
+            background: #e7f3ff;
+            border-radius: 15px;
+            padding: 30px;
+        }
+
+        .difficulty-title {
+            font-size: 1.5em;
+            color: #0066cc;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .difficulty-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .difficulty-tab {
+            padding: 10px 20px;
+            border: 2px solid #0066cc;
+            background: white;
+            color: #0066cc;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .difficulty-tab.active {
+            background: #0066cc;
+            color: white;
+        }
+
+        .difficulty-content {
+            display: none;
+        }
+
+        .difficulty-content.active {
+            display: block;
+        }
+
+        .exercise {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid #0066cc;
+        }
+
+        .exercise-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #495057;
+        }
+
+        .exercise-input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-size: 1em;
+        }
+
+        .exercise-input:focus {
+            outline: none;
+            border-color: #0066cc;
+        }
+
+        .submit-btn {
+            padding: 10px 20px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background 0.3s ease;
+        }
+
+        .submit-btn:hover {
+            background: #0052a3;
+        }
+
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .main-content {
+                padding: 20px;
+            }
+            
+            .converter-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .task-selector {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔢 Интерактивное задание</h1>
+            <p>Перевод чисел между системами счисления</p>
+        </div>
+
+        <div class="main-content">
+            <div class="task-selector">
+                <button class="task-btn active" onclick="showTask('converter')">Калькулятор переводов</button>
+                <button class="task-btn" onclick="showTask('quiz')">Интерактивная викторина</button>
+                <button class="task-btn" onclick="showTask('difficulty')">Дифференцированные задания</button>
+            </div>
+
+            <!-- Калькулятор переводов -->
+            <div id="converter" class="task-section active">
+                <div class="converter-section">
+                    <h2 class="converter-title">🧮 Калькулятор переводов чисел</h2>
+                    <div class="converter-form">
+                        <div class="form-group">
+                            <label for="inputNumber">Введите число:</label>
+                            <input type="text" id="inputNumber" placeholder="Например: 1011">
+                        </div>
+                        <div class="form-group">
+                            <label for="fromBase">Из системы счисления:</label>
+                            <select id="fromBase">
+                                <option value="2">Двоичная (2)</option>
+                                <option value="8">Восьмеричная (8)</option>
+                                <option value="10" selected>Десятичная (10)</option>
+                                <option value="16">Шестнадцатеричная (16)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="toBase">В систему счисления:</label>
+                            <select id="toBase">
+                                <option value="2" selected>Двоичная (2)</option>
+                                <option value="8">Восьмеричная (8)</option>
+                                <option value="10">Десятичная (10)</option>
+                                <option value="16">Шестнадцатеричная (16)</option>
+                            </select>
+                        </div>
+                        <button class="convert-btn" onclick="convertNumber()">Перевести</button>
+                    </div>
+                    <div id="converterResult" class="result">
+                        <h3>Результат перевода:</h3>
+                        <div id="converterSteps"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Интерактивная викторина -->
+            <div id="quiz" class="task-section">
+                <div class="quiz-section">
+                    <h2 class="quiz-title">🎯 Интерактивная викторина</h2>
+                    
+                    <div class="quiz-item">
+                        <div class="quiz-question">1. Переведите число 1011₂ в десятичную систему:</div>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="selectOption(this, '11')">11</div>
+                            <div class="quiz-option" onclick="selectOption(this, '13')">13</div>
+                            <div class="quiz-option" onclick="selectOption(this, '15')">15</div>
+                            <div class="quiz-option" onclick="selectOption(this, '17')">17</div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-item">
+                        <div class="quiz-question">2. Переведите число 2A₁₆ в десятичную систему:</div>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="selectOption(this, '42')">42</div>
+                            <div class="quiz-option" onclick="selectOption(this, '44')">44</div>
+                            <div class="quiz-option" onclick="selectOption(this, '46')">46</div>
+                            <div class="quiz-option" onclick="selectOption(this, '48')">48</div>
+                        </div>
+                    </div>
+
+                    <div class="quiz-item">
+                        <div class="quiz-question">3. Переведите число 0.101₂ в десятичную систему:</div>
+                        <div class="quiz-options">
+                            <div class="quiz-option" onclick="selectOption(this, '0.5')">0.5</div>
+                            <div class="quiz-option" onclick="selectOption(this, '0.625')">0.625</div>
+                            <div class="quiz-option" onclick="selectOption(this, '0.75')">0.75</div>
+                            <div class="quiz-option" onclick="selectOption(this, '0.875')">0.875</div>
+                        </div>
+                    </div>
+
+                    <button class="check-btn" onclick="checkQuiz()">Проверить ответы</button>
+                    <div id="quizScore" class="score-display"></div>
+                </div>
+            </div>
+
+            <!-- Дифференцированные задания -->
+            <div id="difficulty" class="task-section">
+                <div class="difficulty-section">
+                    <h2 class="difficulty-title">📚 Дифференцированные задания</h2>
+                    
+                    <div class="difficulty-tabs">
+                        <div class="difficulty-tab active" onclick="showDifficulty('basic')">Базовый уровень</div>
+                        <div class="difficulty-tab" onclick="showDifficulty('intermediate')">Повышенный уровень</div>
+                        <div class="difficulty-tab" onclick="showDifficulty('advanced')">Высокий уровень</div>
+                    </div>
+
+                    <!-- Базовый уровень -->
+                    <div id="basic" class="difficulty-content active">
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 1: Переведите 1010₂ в десятичную систему</div>
+                            <input type="text" class="exercise-input" id="basic1" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('basic1', '10')">Проверить</button>
+                            <div class="feedback" id="basic1-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 2: Переведите 37₈ в десятичную систему</div>
+                            <input type="text" class="exercise-input" id="basic2" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('basic2', '31')">Проверить</button>
+                            <div class="feedback" id="basic2-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 3: Переведите 1A₁₆ в десятичную систему</div>
+                            <input type="text" class="exercise-input" id="basic3" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('basic3', '26')">Проверить</button>
+                            <div class="feedback" id="basic3-feedback"></div>
+                        </div>
+                    </div>
+
+                    <!-- Повышенный уровень -->
+                    <div id="intermediate" class="difficulty-content">
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 1: Переведите число 2A.3B₁₆ в десятичную систему</div>
+                            <input type="text" class="exercise-input" id="intermediate1" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('intermediate1', '42.23046875')">Проверить</button>
+                            <div class="feedback" id="intermediate1-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 2: Переведите число 15.375₁₀ в двоичную систему</div>
+                            <input type="text" class="exercise-input" id="intermediate2" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('intermediate2', '1111.011')">Проверить</button>
+                            <div class="feedback" id="intermediate2-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 3: Найдите ошибку в переводе: 1011₂ = 13₁₀</div>
+                            <input type="text" class="exercise-input" id="intermediate3" placeholder="Объясните ошибку">
+                            <button class="submit-btn" onclick="checkAnswer('intermediate3', '11')">Проверить</button>
+                            <div class="feedback" id="intermediate3-feedback"></div>
+                        </div>
+                    </div>
+
+                    <!-- Высокий уровень -->
+                    <div id="advanced" class="difficulty-content">
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 1: Переведите число 0.101010101...₂ в десятичную систему</div>
+                            <input type="text" class="exercise-input" id="advanced1" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('advanced1', '2/3')">Проверить</button>
+                            <div class="feedback" id="advanced1-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 2: Решите уравнение: 2x₁₀ = 1010₂</div>
+                            <input type="text" class="exercise-input" id="advanced2" placeholder="Введите ответ">
+                            <button class="submit-btn" onclick="checkAnswer('advanced2', '5')">Проверить</button>
+                            <div class="feedback" id="advanced2-feedback"></div>
+                        </div>
+
+                        <div class="exercise">
+                            <div class="exercise-title">Задание 3: Создайте алгоритм перевода из P-ичной в Q-ичную систему через десятичную</div>
+                            <textarea class="exercise-input" id="advanced3" placeholder="Опишите алгоритм" rows="4"></textarea>
+                            <button class="submit-btn" onclick="checkAdvanced3()">Проверить</button>
+                            <div class="feedback" id="advanced3-feedback"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Переключение между разделами
+        function showTask(taskName) {
+            // Скрыть все разделы
+            document.querySelectorAll('.task-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Убрать активный класс с кнопок
+            document.querySelectorAll('.task-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Показать выбранный раздел
+            document.getElementById(taskName).classList.add('active');
+            
+            // Добавить активный класс к кнопке
+            event.target.classList.add('active');
+        }
+
+        // Переключение между уровнями сложности
+        function showDifficulty(level) {
+            // Скрыть все уровни
+            document.querySelectorAll('.difficulty-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Убрать активный класс с вкладок
+            document.querySelectorAll('.difficulty-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показать выбранный уровень
+            document.getElementById(level).classList.add('active');
+            
+            // Добавить активный класс к вкладке
+            event.target.classList.add('active');
+        }
+
+        // Функция перевода чисел
+        function convertNumber() {
+            const inputNumber = document.getElementById('inputNumber').value.trim();
+            const fromBase = parseInt(document.getElementById('fromBase').value);
+            const toBase = parseInt(document.getElementById('toBase').value);
+            
+            if (!inputNumber) {
+                alert('Пожалуйста, введите число для перевода');
+                return;
+            }
+            
+            try {
+                // Переводим в десятичную систему
+                let decimalValue;
+                if (fromBase === 10) {
+                    decimalValue = parseFloat(inputNumber);
+                } else {
+                    decimalValue = parseInt(inputNumber, fromBase);
+                }
+                
+                // Переводим из десятичной в целевую систему
+                let result;
+                if (toBase === 10) {
+                    result = decimalValue.toString();
+                } else if (toBase === 16) {
+                    result = Math.floor(decimalValue).toString(16).toUpperCase();
+                } else {
+                    result = Math.floor(decimalValue).toString(toBase);
+                }
+                
+                // Показываем результат с пошаговым решением
+                showConversionSteps(inputNumber, fromBase, decimalValue, toBase, result);
+                
+            } catch (error) {
+                alert('Ошибка при переводе числа. Проверьте правильность ввода.');
+            }
+        }
+
+        // Показать пошаговое решение
+        function showConversionSteps(inputNumber, fromBase, decimalValue, toBase, result) {
+            const resultDiv = document.getElementById('converterResult');
+            const stepsDiv = document.getElementById('converterSteps');
+            
+            stepsDiv.innerHTML = '';
+            
+            // Шаг 1: Перевод в десятичную систему
+            if (fromBase !== 10) {
+                const step1 = document.createElement('div');
+                step1.className = 'result-step';
+                step1.innerHTML = `<strong>Шаг 1:</strong> Перевод ${inputNumber} из ${fromBase}-ичной системы в десятичную<br>
+                                  ${inputNumber}<sub>${fromBase}</sub> = ${decimalValue}<sub>10</sub>`;
+                stepsDiv.appendChild(step1);
+            }
+            
+            // Шаг 2: Перевод в целевую систему
+            if (toBase !== 10) {
+                const step2 = document.createElement('div');
+                step2.className = 'result-step';
+                step2.innerHTML = `<strong>Шаг 2:</strong> Перевод ${decimalValue}<sub>10</sub> в ${toBase}-ичную систему<br>
+                                  ${decimalValue}<sub>10</sub> = ${result}<sub>${toBase}</sub>`;
+                stepsDiv.appendChild(step2);
+            }
+            
+            // Итоговый результат
+            const finalResult = document.createElement('div');
+            finalResult.className = 'result-step';
+            finalResult.innerHTML = `<strong>Итоговый результат:</strong> ${inputNumber}<sub>${fromBase}</sub> = ${result}<sub>${toBase}</sub>`;
+            stepsDiv.appendChild(finalResult);
+            
+            resultDiv.classList.add('show');
+        }
+
+        // Функции для викторины
+        let quizAnswers = {};
+        
+        function selectOption(element, answer) {
+            // Убрать выделение с других вариантов в этом вопросе
+            const question = element.closest('.quiz-item');
+            question.querySelectorAll('.quiz-option').forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Выделить выбранный вариант
+            element.classList.add('selected');
+            
+            // Сохранить ответ
+            const questionIndex = Array.from(document.querySelectorAll('.quiz-item')).indexOf(question);
+            quizAnswers[questionIndex] = answer;
+        }
+        
+        function checkQuiz() {
+            const correctAnswers = ['11', '42', '0.625'];
+            let correctCount = 0;
+            
+            // Проверить каждый ответ
+            document.querySelectorAll('.quiz-item').forEach((item, index) => {
+                const selectedOption = item.querySelector('.quiz-option.selected');
+                const correctAnswer = correctAnswers[index];
+                
+                if (selectedOption) {
+                    const userAnswer = selectedOption.textContent.trim();
+                    
+                    if (userAnswer === correctAnswer) {
+                        selectedOption.classList.add('correct');
+                        correctCount++;
+                    } else {
+                        selectedOption.classList.add('incorrect');
+                        // Показать правильный ответ
+                        item.querySelectorAll('.quiz-option').forEach(option => {
+                            if (option.textContent.trim() === correctAnswer) {
+                                option.classList.add('correct');
+                            }
+                        });
+                    }
+                }
+            });
+            
+            // Показать результат
+            const scoreDiv = document.getElementById('quizScore');
+            const percentage = Math.round((correctCount / correctAnswers.length) * 100);
+            scoreDiv.innerHTML = `Результат: ${correctCount} из ${correctAnswers.length} правильных ответов (${percentage}%)`;
+            
+            if (percentage >= 80) {
+                scoreDiv.style.color = '#28a745';
+            } else if (percentage >= 60) {
+                scoreDiv.style.color = '#ffc107';
+            } else {
+                scoreDiv.style.color = '#dc3545';
+            }
+        }
+
+        // Функции для дифференцированных заданий
+        function checkAnswer(inputId, correctAnswer) {
+            const input = document.getElementById(inputId);
+            const feedback = document.getElementById(inputId + '-feedback');
+            const userAnswer = input.value.trim();
+            
+            if (userAnswer === correctAnswer) {
+                feedback.textContent = '✅ Правильно! Отличная работа!';
+                feedback.className = 'feedback correct show';
+            } else {
+                feedback.textContent = `❌ Неправильно. Правильный ответ: ${correctAnswer}`;
+                feedback.className = 'feedback incorrect show';
+            }
+        }
+        
+        function checkAdvanced3() {
+            const textarea = document.getElementById('advanced3');
+            const feedback = document.getElementById('advanced3-feedback');
+            const userAnswer = textarea.value.toLowerCase();
+            
+            // Проверяем наличие ключевых слов в ответе
+            const keywords = ['десятичная', 'перевод', 'алгоритм', 'основание', 'остаток', 'умножение'];
+            const foundKeywords = keywords.filter(keyword => userAnswer.includes(keyword));
+            
+            if (foundKeywords.length >= 3) {
+                feedback.textContent = '✅ Отличный ответ! Алгоритм описан правильно.';
+                feedback.className = 'feedback correct show';
+            } else {
+                feedback.textContent = '❌ Попробуйте еще раз. Опишите алгоритм более подробно, используя термины: десятичная система, основание, остаток, умножение.';
+                feedback.className = 'feedback incorrect show';
+            }
+        }
+
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем обработчики событий для Enter в полях ввода
+            document.querySelectorAll('.exercise-input').forEach(input => {
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        const button = this.nextElementSibling;
+                        if (button && button.classList.contains('submit-btn')) {
+                            button.click();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
